@@ -1,0 +1,1168 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>أكاديمية الشطرنج - تعلم الشطرنج</title>
+    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #e74c3c;
+            --accent: #f39c12;
+            --light: #ecf0f1;
+            --dark: #1a252f;
+            --success: #27ae60;
+            --board-light: #eeeed2;
+            --board-dark: #769656;
+            --highlight: rgba(255, 255, 0, 0.5);
+            --move-highlight: rgba(20, 85, 30, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, #2c3e50 100%);
+            min-height: 100vh;
+            color: var(--light);
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding-bottom: 80px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(0,0,0,0.3);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255,255,255,0.1);
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .stat-icon {
+            font-size: 1.1rem;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0,0,0,0.2);
+            padding: 10px 0;
+            position: sticky;
+            top: 60px;
+            z-index: 99;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.75rem;
+            opacity: 0.6;
+        }
+
+        .nav-tab.active {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--secondary);
+            opacity: 1;
+        }
+
+        .nav-tab-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Board Section */
+        .board-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .game-info {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.05);
+            padding: 12px 15px;
+            border-radius: 12px;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .player-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .player-details h4 {
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .player-details span {
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .timer {
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: rgba(0,0,0,0.3);
+            padding: 8px 15px;
+            border-radius: 8px;
+        }
+
+        #board {
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .board-controls {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary), #c0392b);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: var(--light);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #219a52);
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .move-history {
+            width: 100%;
+            max-height: 120px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .move-pair {
+            display: flex;
+            gap: 15px;
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .move-num {
+            color: var(--accent);
+            min-width: 25px;
+        }
+
+        /* Lessons Section */
+        .lessons-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .lesson-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lesson-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent);
+        }
+
+        .lesson-card.completed::before {
+            background: var(--success);
+        }
+
+        .lesson-card.locked {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .lesson-card:active {
+            transform: scale(0.98);
+        }
+
+        .lesson-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .lesson-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .lesson-status {
+            background: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+
+        .lesson-title {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .lesson-desc {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+        .lesson-progress {
+            margin-top: 10px;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .lesson-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+            border-radius: 3px;
+            transition: width 0.5s;
+        }
+
+        /* Puzzles Section */
+        .puzzle-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .puzzle-info {
+            width: 100%;
+            text-align: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+        }
+
+        .puzzle-rating {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .puzzle-theme {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .puzzle-instruction {
+            background: rgba(231, 76, 60, 0.2);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .puzzle-feedback {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 700;
+            display: none;
+        }
+
+        .puzzle-feedback.correct {
+            background: rgba(39, 174, 96, 0.2);
+            color: var(--success);
+            display: block;
+        }
+
+        .puzzle-feedback.wrong {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--secondary);
+            display: block;
+        }
+
+        /* Progress Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .achievement-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .achievement {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            opacity: 0.5;
+        }
+
+        .achievement.unlocked {
+            opacity: 1;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .achievement-icon {
+            font-size: 2rem;
+        }
+
+        .achievement-info h4 {
+            font-size: 0.95rem;
+        }
+
+        .achievement-info p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #2c3e50, #1a252f);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .modal h2 {
+            margin-bottom: 10px;
+        }
+
+        .modal p {
+            opacity: 0.8;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .app-container {
+                max-width: 600px;
+            }
+
+            .lessons-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+        }
+
+        .highlight-square {
+            box-shadow: inset 0 0 3px 3px yellow;
+        }
+
+        .possible-move {
+            background: radial-gradient(rgba(20, 85, 30, 0.5) 19%, rgba(0, 0, 0, 0) 20%);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <span class="logo-icon">♔</span>
+                <span>أكاديمية الشطرنج</span>
+            </div>
+            <div class="user-stats">
+                <div class="stat">
+                    <span class="stat-icon">⭐</span>
+                    <span id="user-rating">1200</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">🔥</span>
+                    <span id="streak">3</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="showSection('play')">
+                <span class="nav-tab-icon">⚔️</span>
+                <span>اللعب</span>
+            </div>
+            <div class="nav-tab" onclick="showSection('lessons')">
+                <span class="nav-tab-icon">📚</span>
+                <span>الدروس</span>
+            </div>
+            <div class="nav-tab" onclick="showSection('puzzles')">
+                <span class="nav-tab-icon">🧩</span>
+                <span>الألغاز</span>
+            </div>
+            <div class="nav-tab" onclick="showSection('progress')">
+                <span class="nav-tab-icon">📊</span>
+                <span>التقدم</span>
+            </div>
+        </div>
+
+        <!-- Play Section -->
+        <div id="play-section" class="section active">
+            <div class="board-container">
+                <div class="game-info">
+                    <div class="player-info">
+                        <div class="player-avatar">🤖</div>
+                        <div class="player-details">
+                            <h4>المحرك</h4>
+                            <span>مستوى: متوسط</span>
+                        </div>
+                    </div>
+                    <div class="timer" id="bot-timer">10:00</div>
+                </div>
+
+                <div id="board"></div>
+
+                <div class="game-info">
+                    <div class="timer" id="player-timer">10:00</div>
+                    <div class="player-info">
+                        <div class="player-details" style="text-align: left;">
+                            <h4>أنت</h4>
+                            <span>اللون: أبيض</span>
+                        </div>
+                        <div class="player-avatar" style="background: linear-gradient(135deg, #3498db, #2980b9);">👤</div>
+                    </div>
+                </div>
+
+                <div class="board-controls">
+                    <button class="btn btn-primary" onclick="newGame()">
+                        <span>🔄</span> لعبة جديدة
+                    </button>
+                    <button class="btn btn-secondary" onclick="undoMove()">
+                        <span>↩️</span> تراجع
+                    </button>
+                    <button class="btn btn-secondary" onclick="flipBoard()">
+                        <span>🔄</span> اقلب
+                    </button>
+                    <button class="btn btn-success" onclick="showHint()">
+                        <span>💡</span> تلميح
+                    </button>
+                </div>
+
+                <div class="move-history" id="move-history">
+                    <div style="text-align: center; opacity: 0.5;">سجل الحركات سيظهر هنا</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lessons Section -->
+        <div id="lessons-section" class="section">
+            <div class="lessons-grid" id="lessons-grid">
+                <!-- Lessons will be populated by JS -->
+            </div>
+        </div>
+
+        <!-- Puzzles Section -->
+        <div id="puzzles-section" class="section">
+            <div class="puzzle-container">
+                <div class="puzzle-info">
+                    <div class="puzzle-rating" id="puzzle-rating">1200</div>
+                    <div class="puzzle-theme">تقييم الألغاز</div>
+                </div>
+
+                <div class="puzzle-instruction" id="puzzle-instruction">
+                    أبيض يلعب ويكسب
+                </div>
+
+                <div id="puzzle-board"></div>
+
+                <div class="puzzle-feedback" id="puzzle-feedback"></div>
+
+                <div class="board-controls">
+                    <button class="btn btn-primary" onclick="loadNextPuzzle()">
+                        <span>⏭️</span> لغز جديد
+                    </button>
+                    <button class="btn btn-secondary" onclick="showPuzzleHint()">
+                        <span>💡</span> تلميح
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div id="progress-section" class="section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="games-played">0</div>
+                    <div class="stat-label">ألعاب لعبت</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="win-rate">0%</div>
+                    <div class="stat-label">نسبة الفوز</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="lessons-completed">0</div>
+                    <div class="stat-label">دروس مكتملة</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="puzzles-solved">0</div>
+                    <div class="stat-label">ألغاز محلولة</div>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 15px;">🏆 الإنجازات</h3>
+            <div class="achievement-list" id="achievement-list">
+                <!-- Achievements populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modal-icon">🏆</div>
+            <h2 id="modal-title">عنوان</h2>
+            <p id="modal-message">رسالة</p>
+            <button class="btn btn-primary" onclick="closeModal()" style="width: 100%; justify-content: center;">
+                استمرار
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+
+    <script>
+        // Game State
+        let game = new Chess();
+        let board = null;
+        let puzzleGame = new Chess();
+        let puzzleBoard = null;
+        let moveHistory = [];
+        let userRating = 1200;
+        let gamesPlayed = 0;
+        let gamesWon = 0;
+        let lessonsCompleted = 0;
+        let puzzlesSolved = 0;
+        let currentPuzzle = null;
+        let hintSquare = null;
+
+        // Lessons Data
+        const lessons = [
+            {
+                id: 1,
+                icon: '♟️',
+                title: 'أساسيات اللوحة',
+                desc: 'تعلم أسماء المربعات وترتيب القطع الأساسي',
+                completed: true,
+                progress: 100
+            },
+            {
+                id: 2,
+                icon: '♞',
+                title: 'حركات القطع',
+                desc: 'كيف تتحرك كل قطعة وقواعدها الخاصة',
+                completed: true,
+                progress: 100
+            },
+            {
+                id: 3,
+                icon: '♔',
+                title: 'الكش والكش مات',
+                desc: 'فهم مفهوم الكش وأنواع الكش مات',
+                completed: false,
+                progress: 60
+            },
+            {
+                id: 4,
+                icon: '♛',
+                title: 'التكتيكات الأساسية',
+                desc: 'الشوكة، والدبوس، والكشف',
+                completed: false,
+                progress: 0
+            },
+            {
+                id: 5,
+                icon: '🏰',
+                title: 'الفتحات الشائعة',
+                desc: 'تعلم أفضل 10 فتحات للمبتدئين',
+                completed: false,
+                progress: 0,
+                locked: true
+            },
+            {
+                id: 6,
+                icon: '⚔️',
+                title: 'استراتيجيات الوسط',
+                desc: 'التخطيط ومراقبة المركز',
+                completed: false,
+                progress: 0,
+                locked: true
+            }
+        ];
+
+        // Puzzles Data
+        const puzzles = [
+            {
+                fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1',
+                moves: ['Qxf7#'],
+                theme: 'كش مات سريع',
+                hint: 'الملك ضعيف على f7',
+                rating: 800
+            },
+            {
+                fen: 'rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 1',
+                moves: ['Qh4#'],
+                theme: 'كش مات المأذونة',
+                hint: 'استخدم الملكة والفيل معاً',
+                rating: 600
+            },
+            {
+                fen: 'r1bqk2r/pppp1ppp/2n2n2/1B2p3/1b2P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 1',
+                moves: ['Nxe5'],
+                theme: 'شوكة الفارس',
+                hint: 'الفارس يمكنه مهاجمة ملكين في وقت واحد',
+                rating: 1000
+            },
+            {
+                fen: 'rnbqkb1r/pppp1ppp/5n2/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 0 1',
+                moves: ['Nxe4'],
+                theme: 'هجوم مركزي',
+                hint: 'احتل المركز',
+                rating: 900
+            },
+            {
+                fen: '8/8/8/3k4/8/3K4/8/8 w - - 0 1',
+                moves: ['Kd4'],
+                theme: 'الملك في النهاية',
+                hint: 'اقترب من ملك الخصم',
+                rating: 1100
+            }
+        ];
+
+        // Achievements
+        const achievements = [
+            { icon: '🎯', title: 'أول فوز', desc: 'اربح لعبتك الأولى', unlocked: false },
+            { icon: '🔥', title: 'سلسلة انتصارات', desc: 'اربح 3 ألعاب متتالية', unlocked: false },
+            { icon: '📚', title: 'طالب مجتهد', desc: ' أكمل 3 دروس', unlocked: false },
+            { icon: '🧩', title: 'حلال الألغاز', desc: 'حل 5 ألغاز', unlocked: false },
+            { icon: '⭐', title: 'تقييم 1500', desc: 'وصل لتقييم 1500', unlocked: false },
+            { icon: '👑', title: 'بطل الشطرنج', desc: 'اربح 10 ألعاب', unlocked: false }
+        ];
+
+        // Initialize
+        $(document).ready(function() {
+            initBoard();
+            renderLessons();
+            renderAchievements();
+            loadNextPuzzle();
+            updateStats();
+        });
+
+        function initBoard() {
+            const config = {
+                draggable: true,
+                position: 'start',
+                onDragStart: onDragStart,
+                onDrop: onDrop,
+                onSnapEnd: onSnapEnd,
+                pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png'
+            };
+            board = Chessboard('board', config);
+
+            // Puzzle board
+            const puzzleConfig = {
+                draggable: true,
+                position: 'start',
+                onDragStart: onPuzzleDragStart,
+                onDrop: onPuzzleDrop,
+                onSnapEnd: onPuzzleSnapEnd,
+                pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png'
+            };
+            puzzleBoard = Chessboard('puzzle-board', puzzleConfig);
+
+            $(window).resize(function() {
+                board.resize();
+                puzzleBoard.resize();
+            });
+        }
+
+        function onDragStart(source, piece, position, orientation) {
+            if (game.game_over()) return false;
+            if (piece.search(/^b/) !== -1) return false;
+        }
+
+        function onDrop(source, target) {
+            const move = game.move({
+                from: source,
+                to: target,
+                promotion: 'q'
+            });
+
+            if (move === null) return 'snapback';
+
+            updateMoveHistory();
+
+            if (game.game_over()) {
+                handleGameEnd();
+            } else {
+                setTimeout(makeBotMove, 500);
+            }
+        }
+
+        function onSnapEnd() {
+            board.position(game.fen());
+        }
+
+        function makeBotMove() {
+            const moves = game.moves();
+            if (moves.length === 0) return;
+
+            // Simple bot: random move for now, can be improved
+            const move = moves[Math.floor(Math.random() * moves.length)];
+            game.move(move);
+            board.position(game.fen());
+            updateMoveHistory();
+
+            if (game.game_over()) {
+                handleGameEnd();
+            }
+        }
+
+        function handleGameEnd() {
+            gamesPlayed++;
+            let title, message, icon;
+
+            if (game.in_checkmate()) {
+                if (game.turn() === 'b') {
+                    gamesWon++;
+                    title = 'مبروك! 🎉';
+                    message = 'كش مات! لقد فزت باللعبة!';
+                    icon = '🏆';
+                    userRating += 15;
+                    checkAchievements();
+                } else {
+                    title = 'انتهت اللعبة';
+                    message = 'كش مات! المحرك فاز هذه المرة.';
+                    icon = '🤖';
+                    userRating -= 10;
+                }
+            } else if (game.in_draw()) {
+                title = 'تعادل';
+                message = 'اللعبة انتهت بالتعادل!';
+                icon = '🤝';
+            } else {
+                title = 'انتهت اللعبة';
+                message = 'استسلام أو انتهاء الوقت!';
+                icon = '⏰';
+            }
+
+            showModal(icon, title, message);
+            updateStats();
+        }
+
+        function updateMoveHistory() {
+            const history = game.history();
+            const container = document.getElementById('move-history');
+
+            if (history.length === 0) {
+                container.innerHTML = '<div style="text-align: center; opacity: 0.5;">سجل الحركات سيظهر هنا</div>';
+                return;
+            }
+
+            let html = '';
+            for (let i = 0; i < history.length; i += 2) {
+                const moveNum = Math.floor(i / 2) + 1;
+                const whiteMove = history[i];
+                const blackMove = history[i + 1] || '';
+                html += `<div class="move-pair">
+                    <span class="move-num">${moveNum}.</span>
+                    <span>${whiteMove}</span>
+                    <span>${blackMove}</span>
+                </div>`;
+            }
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function newGame() {
+            game.reset();
+            board.start();
+            updateMoveHistory();
+        }
+
+        function undoMove() {
+            game.undo();
+            game.undo(); // Undo bot move too
+            board.position(game.fen());
+            updateMoveHistory();
+        }
+
+        function flipBoard() {
+            board.flip();
+        }
+
+        function showHint() {
+            const moves = game.moves({ verbose: true });
+            if (moves.length > 0) {
+                const randomMove = moves[Math.floor(Math.random() * moves.length)];
+                const square = document.querySelector(`[data-square="${randomMove.from}"]`);
+                if (square) {
+                    square.style.boxShadow = 'inset 0 0 20px 5px rgba(255, 215, 0, 0.8)';
+                    setTimeout(() => {
+                        square.style.boxShadow = '';
+                    }, 2000);
+                }
+            }
+        }
+
+        // Puzzle Functions
+        function loadNextPuzzle() {
+            currentPuzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
+            puzzleGame.load(currentPuzzle.fen);
+            puzzleBoard.position(currentPuzzle.fen);
+
+            document.getElementById('puzzle-rating').textContent = currentPuzzle.rating;
+            document.querySelector('.puzzle-theme').textContent = currentPuzzle.theme;
+
+            const isWhite = puzzleGame.turn() === 'w';
+            document.getElementById('puzzle-instruction').textContent = 
+                isWhite ? 'أبيض يلعب ويكسب' : 'أسود يلعب ويكسب';
+
+            document.getElementById('puzzle-feedback').className = 'puzzle-feedback';
+            document.getElementById('puzzle-feedback').style.display = 'none';
+        }
+
+        function onPuzzleDragStart(source, piece, position, orientation) {
+            const isWhite = puzzleGame.turn() === 'w';
+            if (isWhite && piece.search(/^b/) !== -1) return false;
+            if (!isWhite && piece.search(/^w/) !== -1) return false;
+        }
+
+        function onPuzzleDrop(source, target) {
+            const move = puzzleGame.move({
+                from: source,
+                to: target,
+                promotion: 'q'
+            });
+
+            if (move === null) return 'snapback';
+
+            const moveSan = move.san;
+            const feedback = document.getElementById('puzzle-feedback');
+
+            if (currentPuzzle.moves.includes(moveSan)) {
+                feedback.className = 'puzzle-feedback correct';
+                feedback.textContent = '✅ إجابة صحيحة! أحسنت!';
+                feedback.style.display = 'block';
+                puzzlesSolved++;
+                userRating += 10;
+                updateStats();
+                checkAchievements();
+            } else {
+                feedback.className = 'puzzle-feedback wrong';
+                feedback.textContent = '❌ حاول مرة أخرى! فكر في ' + currentPuzzle.hint;
+                feedback.style.display = 'block';
+                puzzleGame.undo();
+                return 'snapback';
+            }
+        }
+
+        function onPuzzleSnapEnd() {
+            puzzleBoard.position(puzzleGame.fen());
+        }
+
+        function showPuzzleHint() {
+            showModal('💡', 'تلميح', currentPuzzle.hint);
+        }
+
+        // Navigation
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+
+            document.getElementById(section + '-section').classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            if (section === 'play') {
+                setTimeout(() => board.resize(), 100);
+            } else if (section === 'puzzles') {
+                setTimeout(() => puzzleBoard.resize(), 100);
+            }
+        }
+
+        // Lessons
+        function renderLessons() {
+            const container = document.getElementById('lessons-grid');
+            container.innerHTML = lessons.map(lesson => `
+                <div class="lesson-card ${lesson.completed ? 'completed' : ''} ${lesson.locked ? 'locked' : ''}" 
+                     onclick="startLesson(${lesson.id})">
+                    <div class="lesson-header">
+                        <div class="lesson-icon">${lesson.icon}</div>
+                        <span class="lesson-status">${lesson.completed ? '✅ مكتمل' : lesson.locked ? '🔒 مغلق' : '📖 جديد'}</span>
+                    </div>
+                    <h3 class="lesson-title">${lesson.title}</h3>
+                    <p class="lesson-desc">${lesson.desc}</p>
+                    <div class="lesson-progress">
+                        <div class="lesson-progress-bar" style="width: ${lesson.progress}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function startLesson(id) {
+            const lesson = lessons.find(l => l.id === id);
+            if (lesson.locked) {
+                showModal('🔒', 'درس مغلق', ' أكمل الدروس السابقة لفتح هذا الدرس.');
+                return;
+            }
+            showModal('📚', lesson.title, 'جاري تحميل الدرس... (في النسخة الكاملة ستظهر محتوى الدرس التفاعلي)');
+
+            // Simulate lesson completion
+            if (!lesson.completed) {
+                lesson.completed = true;
+                lesson.progress = 100;
+                lessonsCompleted++;
+                updateStats();
+                checkAchievements();
+                renderLessons();
+            }
+        }
+
+        // Achievements
+        function renderAchievements() {
+            const container = document.getElementById('achievement-list');
+            container.innerHTML = achievements.map(ach => `
+                <div class="achievement ${ach.unlocked ? 'unlocked' : ''}">
+                    <span class="achievement-icon">${ach.icon}</span>
+                    <div class="achievement-info">
+                        <h4>${ach.title}</h4>
+                        <p>${ach.desc}</p>
+                    </div>
+                    ${ach.unlocked ? '<span>✅</span>' : '<span>🔒</span>'}
+                </div>
+            `).join('');
+        }
+
+        function checkAchievements() {
+            if (gamesWon >= 1) achievements[0].unlocked = true;
+            if (gamesWon >= 3) achievements[1].unlocked = true;
+            if (lessonsCompleted >= 3) achievements[2].unlocked = true;
+            if (puzzlesSolved >= 5) achievements[3].unlocked = true;
+            if (userRating >= 1500) achievements[4].unlocked = true;
+            if (gamesWon >= 10) achievements[5].unlocked = true;
+            renderAchievements();
+        }
+
+        // Stats
+        function updateStats() {
+            document.getElementById('user-rating').textContent = userRating;
+            document.getElementById('streak').textContent = Math.floor(gamesWon / 3);
+            document.getElementById('games-played').textContent = gamesPlayed;
+            document.getElementById('win-rate').textContent = gamesPlayed > 0 ? 
+                Math.round((gamesWon / gamesPlayed) * 100) + '%' : '0%';
+            document.getElementById('lessons-completed').textContent = lessonsCompleted;
+            document.getElementById('puzzles-solved').textContent = puzzlesSolved;
+        }
+
+        // Modal
+        function showModal(icon, title, message) {
+            document.getElementById('modal-icon').textContent = icon;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // Close modal on outside click
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>
